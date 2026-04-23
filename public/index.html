@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<!--
+  ================================================================
+  index.html — School Report Card Management System
+  ================================================================
+  Purpose    : Entry point — HTML structure only.
+               All styles  → styles.css
+               All logic   → script.js
+
+  PAGE STRUCTURE
+  ──────────────
+  1. #landing        — Role selector (Admin / Teacher)
+  2. #login-screen   — Login card (3-step flow for teachers)
+  3. #app            — Main app shell:
+       ├─ .app-header  — sticky top bar
+       └─ .app-body
+            ├─ #sidebar      — navigation (filled by script.js)
+            └─ #main-content — pages rendered dynamically
+
+  4. MODALS (all hidden by default, toggled by script.js):
+       – #m-cls            Create new class
+       – #m-addst          Add students to a class
+       – #m-edit-student   Edit a single student
+       – #m-edit-class     Rename / re-year a class
+       – #m-add-admin      Add admin account
+       – #m-add-teacher    Add teacher account
+       – #m-edit-admin     Edit admin account
+       – #m-edit-teacher   Edit teacher account
+       – #m-assign-classes Assign classes to a teacher
+       – #m-edit-subj      Add / edit a subject
+
+  5. #toast              — Global notification bar
+
+  FONTS (loaded from Google Fonts CDN)
+  ──────────────────────────────────────
+  – Libre Baskerville  → headings / serif titles
+  – Nunito             → UI body text
+  – JetBrains Mono     → mark (score) inputs
+  ================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>School Report Card System</title>
+
+  <!-- ── Google Fonts ── -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"/>
+
+  <!-- ── App Stylesheet ── -->
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     1. LANDING — Role selection screen
+     Shown first; JS hides it after a role is chosen.
+════════════════════════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-card">
+    <!-- School logo emoji -->
+    <div class="landing-logo">🏫</div>
+    <div class="landing-title">School Report Card System</div>
+    <!-- No subtitle text by default — kept minimal -->
+
+    <!-- Two large role buttons; onclick calls showLogin() in script.js -->
+    <div class="role-btns">
+      <button class="role-btn role-btn-admin" onclick="showLogin('admin')">
+        <div class="role-icon">🛡️</div>
+        <div class="role-text">
+          <div class="role-text-main">Admin Panel</div>
+          <div class="role-text-sub">Manage classes, students &amp; settings</div>
+        </div>
+      </button>
+      <button class="role-btn role-btn-teacher" onclick="showLogin('teacher')">
+        <div class="role-icon">✏️</div>
+        <div class="role-text">
+          <div class="role-text-main">Teacher Panel</div>
+          <div class="role-text-sub">Fill marks for your subject</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════
+     2. LOGIN SCREEN — Multi-step authentication card
+     Admin  → 1 step  (username + PIN)
+     Teacher→ up to 3 steps:
+               Step 1: Credentials
+               Step 2: Subject picker  (only if >1 subject)
+               Step 3: Class picker
+════════════════════════════════════════════════════ -->
+<div id="login-screen" class="hidden">
+  <div class="login-card">
+
+    <!-- Badge icon changes per role (set by showLogin()) -->
+    <div class="login-badge" id="login-badge">🛡️</div>
+    <div class="login-title" id="login-title">Admin Login</div>
+    <div class="login-sub"   id="login-sub">Enter your credentials to continue</div>
+
+    <!-- Inline error banner — hidden until doLogin() sets an error -->
+    <div id="login-err" class="login-err hidden">
+      ⚠️ <span id="login-err-msg"></span>
+    </div>
+
+    <!-- ── Step 1: Username + PIN ── -->
+    <div id="li-step-creds">
+      <div class="lfield">
+        <label>Username</label>
+        <input id="li-user" placeholder="Enter username" autocomplete="off"/>
+      </div>
+      <div class="lfield">
+        <label>PIN</label>
+        <input id="li-pin" type="password" placeholder="Enter PIN"/>
+      </div>
+      <!-- Button class/text updated by showLogin() for each role -->
+      <button class="btn btn-navy"
+              style="width:100%;justify-content:center;padding:12px;"
+              onclick="doLogin()" id="li-btn">Login →</button>
+    </div>
+
+    <!-- ── Step 2: Subject picker (teacher only, multi-subject accounts) ── -->
+    <div id="li-step-subject" class="hidden">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+        Welcome, <strong id="li-welcome-name"></strong>!
+        Select the subject you are teaching this session.
+      </div>
+      <div class="lfield">
+        <label>Subject</label>
+        <select id="li-subject">
+          <option value="">Select subject…</option>
+        </select>
+      </div>
+      <button class="btn btn-gold"
+              style="width:100%;justify-content:center;padding:12px;"
+              onclick="doPickSubject()">Next →</button>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="backToCredentials()">← Back</button>
+      </div>
+    </div>
+
+    <!-- ── Step 3: Class picker (teacher only) ── -->
+    <div id="li-step-class" class="hidden">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+        Select the class you want to work with.
+      </div>
+      <!-- Class cards injected here by showClassPicker() -->
+      <div id="li-class-cards"
+           style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" id="li-back-to-subj"
+                onclick="backToSubjectStep()">← Back</button>
+      </div>
+    </div>
+
+    <!-- Back to landing link (hidden during step 2 / 3) -->
+    <div style="text-align:center;margin-top:14px;" id="li-back-landing">
+      <button class="btn btn-ghost btn-sm" onclick="backToLanding()">← Back</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════
+     3. APP — Main shell (hidden until login succeeds)
+     launchApp() in script.js sets display:flex
+════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- Sticky top header bar -->
+  <header class="app-header" id="app-header">
+    <div class="hdr-left">
+      <!-- Hamburger: only visible on mobile (CSS hides on desktop) -->
+      <button id="sb-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+      <!-- Logo badge — colour set by launchApp() -->
+      <div class="hdr-logo" id="hdr-logo">🏫</div>
+      <div>
+        <div class="hdr-title" id="hdr-title">Panel</div>
+        <div class="hdr-role"  id="hdr-role"></div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-user" id="hdr-user"></div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">🚪 Logout</button>
+    </div>
+  </header>
+
+  <!-- Body: sidebar + content -->
+  <div class="app-body">
+    <!-- Dim overlay that closes sidebar on mobile when tapped -->
+    <div id="sb-backdrop" onclick="closeSidebar()"></div>
+
+    <!-- Navigation sidebar (innerHTML filled dynamically) -->
+    <nav class="sidebar" id="sidebar">
+      <!-- buildAdminSidebar() or buildTeacherSidebar() populates this -->
+    </nav>
+
+    <!-- Dynamic page content area -->
+    <main class="main-content" id="main-content">
+      <!-- Individual page render functions write here -->
+    </main>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════
+     4. MODALS
+     All start hidden. openM(id)/closeM(id) in script.js
+     toggle the .hidden class. Clicking the overlay backdrop
+     also closes the modal.
+════════════════════════════════════════════════════ -->
+
+<!-- ── Create New Class ── -->
+<div class="overlay hidden" id="m-cls">
+  <div class="modal">
+    <div class="modal-title">➕ Create New Class</div>
+    <div class="frow">
+      <div class="fg" style="flex:2">
+        <label>Class Name</label>
+        <input id="nc-name" placeholder="e.g. Form 3A, Grade 7B"/>
+      </div>
+      <div class="fg">
+        <label>Academic Year</label>
+        <input id="nc-year" placeholder="e.g. 2024-2025"/>
+      </div>
+    </div>
+    <div class="fg mb">
+      <label>Number of Students</label>
+      <input id="nc-count" type="number" min="1" placeholder="e.g. 35"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-cls')">Cancel</button>
+      <button class="btn btn-gold"  onclick="createClass()">Create Class →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Students to Class ── -->
+<div class="overlay hidden" id="m-addst">
+  <div class="modal modal-lg">
+    <div class="modal-title">👥 Add Students — <span id="mas-cls-name"></span></div>
+
+    <!-- Progress indicator: "X of N students added" -->
+    <p class="text-muted mb" id="mas-prog-txt"></p>
+    <div class="prog"><div class="prog-fill" id="mas-bar" style="width:0%"></div></div>
+
+    <div style="margin:14px 0;">
+      <!-- Student entry form row -->
+      <div class="frow">
+        <div class="fg" style="flex:2">
+          <label>Student Full Name</label>
+          <input id="as-name" placeholder="Full name…"/>
+        </div>
+        <div class="fg">
+          <label>Date / Place of Birth</label>
+          <input id="as-dob" placeholder="DD/MM/YYYY, City"/>
+        </div>
+        <div class="fg">
+          <label>Sex</label>
+          <select id="as-sex">
+            <option value="">—</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Subject multi-select — hold Ctrl/Cmd for multiple -->
+      <div class="fg mb" style="margin-top:8px;">
+        <label>Subjects Offered
+          <span style="font-weight:400;color:var(--muted);font-size:10px;">
+            Hold Ctrl/Cmd to select multiple — only subjects the student actually takes
+          </span>
+        </label>
+        <select id="as-subj" multiple
+                style="height:100px;border:1.5px solid var(--border);border-radius:7px;
+                       padding:4px 8px;font-size:13px;font-family:'Nunito',sans-serif;
+                       background:var(--input);outline:none;"></select>
+      </div>
+
+      <!-- Running list of added students with inline edit / delete -->
+      <div id="as-added-list"
+           style="max-height:260px;overflow-y:auto;margin-top:10px;
+                  border:1px solid var(--border);border-radius:8px;"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="finishAddStudents()">✅ Finish &amp; Sort A–Z</button>
+      <button class="btn btn-gold"  id="btn-addst" onclick="addStudentEntry()">Add Student →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Single Student ── -->
+<div class="overlay hidden" id="m-edit-student">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Student</div>
+    <!-- Hidden fields carry IDs so saveEditStudent() knows what to update -->
+    <input type="hidden" id="es-cls-id"/>
+    <input type="hidden" id="es-uid"/>
+    <div class="fg mb">
+      <label>Student Full Name</label>
+      <input id="es-name" placeholder="Full name…"/>
+    </div>
+    <div class="fg mb">
+      <label>Date / Place of Birth</label>
+      <input id="es-dob" placeholder="DD/MM/YYYY, City"/>
+    </div>
+    <div class="fg mb">
+      <label>Sex</label>
+      <select id="es-sex">
+        <option value="">—</option>
+        <option value="M">Male</option>
+        <option value="F">Female</option>
+      </select>
+    </div>
+    <div class="fg mb">
+      <label>Subjects Offered
+        <span style="font-weight:400;color:var(--muted);font-size:10px;">
+          Hold Ctrl/Cmd to select multiple
+        </span>
+      </label>
+      <select id="es-subj" multiple
+              style="height:100px;border:1.5px solid var(--border);border-radius:7px;
+                     padding:4px 8px;font-size:13px;font-family:'Nunito',sans-serif;
+                     background:var(--input);outline:none;"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-edit-student')">Cancel</button>
+      <button class="btn btn-gold"  onclick="saveEditStudent()">💾 Save Changes</button>
+      <button id="myBtn">Save Data</button>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Class (rename / change year) ── -->
+<div class="overlay hidden" id="m-edit-class">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Class</div>
+    <input type="hidden" id="ec-id"/>
+    <div class="fg mb">
+      <label>Class Name</label>
+      <input id="ec-name" placeholder="e.g. Form 3A, Grade 7B"/>
+    </div>
+    <div class="fg mb">
+      <label>Academic Year
+        <span style="font-weight:400;color:var(--muted);font-size:10px;">format: 2025/2026</span>
+      </label>
+      <input id="ec-year" placeholder="e.g. 2025/2026"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-edit-class')">Cancel</button>
+      <button class="btn btn-gold"  onclick="saveEditClass()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Admin Account ── -->
+<div class="overlay hidden" id="m-add-admin">
+  <div class="modal">
+    <div class="modal-title">🛡️ Add Admin Account</div>
+    <div class="fg mb"><label>Username</label><input id="aa-user" placeholder="Username…"/></div>
+    <div class="fg mb"><label>PIN</label><input id="aa-pin" type="password" placeholder="4-8 digit PIN"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-add-admin')">Cancel</button>
+      <button class="btn btn-gold"  onclick="addAdmin()">Add Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Teacher Account ── -->
+<div class="overlay hidden" id="m-add-teacher">
+  <div class="modal">
+    <div class="modal-title">✏️ Add Teacher Account</div>
+    <div class="fg mb"><label>Teacher Name</label><input id="at-name" placeholder="Full name…"/></div>
+    <div class="fg mb"><label>Username</label><input id="at-user" placeholder="Username…"/></div>
+    <div class="fg mb"><label>PIN</label><input id="at-pin" type="password" placeholder="4-8 digit PIN"/></div>
+    <div class="fg mb">
+      <label>Subject(s)
+        <span style="font-weight:400;color:var(--muted);font-size:10px;">
+          Hold Ctrl/Cmd to select multiple
+        </span>
+      </label>
+      <select id="at-subj" multiple
+              style="height:120px;border:1.5px solid var(--border);border-radius:7px;
+                     padding:4px 8px;font-size:13px;font-family:'Nunito',sans-serif;
+                     background:var(--input);outline:none;"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-add-teacher')">Cancel</button>
+      <button class="btn btn-gold"  onclick="addTeacher()">Add Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast / Snackbar notification ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── Edit Admin Account ── -->
+<div class="overlay hidden" id="m-edit-admin">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Admin Account</div>
+    <input type="hidden" id="ea-idx"/>
+    <div class="fg mb"><label>Display Name</label><input id="ea-name" placeholder="Full name…"/></div>
+    <div class="fg mb"><label>Username</label><input id="ea-user" placeholder="Username…"/></div>
+    <div class="fg mb">
+      <label>New PIN
+        <span style="font-weight:400;color:var(--muted);">(leave blank to keep current)</span>
+      </label>
+      <input id="ea-pin" type="password" placeholder="New PIN…"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-edit-admin')">Cancel</button>
+      <button class="btn btn-blue"  onclick="saveEditAdmin()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Teacher Account ── -->
+<div class="overlay hidden" id="m-edit-teacher">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Teacher Account</div>
+    <input type="hidden" id="et-idx"/>
+    <div class="fg mb"><label>Teacher Name</label><input id="et-name" placeholder="Full name…"/></div>
+    <div class="fg mb"><label>Username</label><input id="et-user" placeholder="Username…"/></div>
+    <div class="fg mb">
+      <label>New PIN
+        <span style="font-weight:400;color:var(--muted);">(leave blank to keep current)</span>
+      </label>
+      <input id="et-pin" type="password" placeholder="New PIN…"/>
+    </div>
+    <div class="fg mb">
+      <label>Subject(s)
+        <span style="font-weight:400;color:var(--muted);font-size:10px;">
+          Hold Ctrl/Cmd to select multiple
+        </span>
+      </label>
+      <select id="et-subj" multiple
+              style="height:120px;border:1.5px solid var(--border);border-radius:7px;
+                     padding:4px 8px;font-size:13px;font-family:'Nunito',sans-serif;
+                     background:var(--input);outline:none;"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-edit-teacher')">Cancel</button>
+      <button class="btn btn-blue"  onclick="saveEditTeacher()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Assign Classes to Teacher ── -->
+<div class="overlay hidden" id="m-assign-classes">
+  <div class="modal modal-lg">
+    <div class="modal-title">🏷️ Assign Classes — <span id="ac-teacher-name"></span></div>
+    <p class="text-muted" style="margin-bottom:14px;font-size:13px;">
+      Tick the classes this teacher can access.
+      Only ticked classes appear in their login and portal.
+    </p>
+    <input type="hidden" id="ac-idx"/>
+    <!-- Checkbox list injected by openAssignClasses() -->
+    <div id="ac-cls-list"
+         style="display:flex;flex-direction:column;gap:8px;max-height:360px;
+                overflow-y:auto;padding-right:4px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-assign-classes')">Cancel</button>
+      <button class="btn btn-gold"  onclick="saveAssignClasses()">💾 Save Assignments</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add / Edit Subject ── -->
+<div class="overlay hidden" id="m-edit-subj">
+  <div class="modal">
+    <div class="modal-title" id="m-subj-title">✏️ Edit Subject</div>
+    <!-- index = -1 means "new subject"; ≥0 means editing existing index -->
+    <input type="hidden" id="sbj-edit-idx"/>
+    <div class="fg mb">
+      <label>Subject Name</label>
+      <input id="sbj-edit-name" placeholder="e.g. Mathematics, Chemistry…"/>
+    </div>
+    <div class="fg mb">
+      <label>Coefficient
+        <span style="font-weight:400;color:var(--muted);font-size:10px;">(1–10)</span>
+      </label>
+      <input id="sbj-edit-coeff" type="number" min="1" max="10" placeholder="e.g. 3"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeM('m-edit-subj')">Cancel</button>
+      <button class="btn btn-gold"  onclick="saveSubjectEdit()">💾 Save Subject</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── App Logic ── -->
+<script src="script.js"></script>
+<!-- Inside your <head> or at the end of <body> -->
+<script type="module" src="script.js"></script>
+
+
+</body>
+</html>

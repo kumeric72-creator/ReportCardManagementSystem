@@ -1,0 +1,551 @@
+/* ================================================================
+   styles.css — School Report Card Management System
+   ================================================================
+   Linked from: index.html
+   Purpose    : All visual styling for the app — layout, components,
+                responsive breakpoints, print/bulletin styles.
+
+   TABLE OF CONTENTS
+   ─────────────────
+   1.  CSS Custom Properties (Design Tokens)
+   2.  Reset & Base
+   3.  Landing Page
+   4.  Login Screen
+   5.  App Shell (Header)
+   6.  Main Layout (Sidebar + Content)
+   7.  Button Variants
+   8.  Card Component
+   9.  Form Elements
+   10. Stats Grid
+   11. Class Cards Grid
+   12. Data Table
+   13. Tags / Badges
+   14. Term System Panel
+   15. Teacher Fill Marks
+   16. Notice / Alert Boxes
+   17. Page Header
+   18. Progress Bar
+   19. Modal / Overlay
+   20. Steps Wizard
+   21. Toast Notification
+   22. Utility Helpers
+   23. Bulletin / Report Card (Print Styles)
+   24. Responsive — Tablet  (≤ 900 px)
+   25. Responsive — Mobile  (≤ 640 px)
+   26. Hamburger Visibility (desktop hide)
+================================================================ */
+
+/* ── 1. CSS CUSTOM PROPERTIES (DESIGN TOKENS) ── */
+:root{
+  --navy:#0c2340; --blue:#1a4f8a; --sky:#3b82f6; --gold:#c8960c;
+  --gold-lt:#fef9e7; --cream:#f7f5f0; --white:#fff; --ink:#111827;
+  --muted:#6b7280; --border:#e5e7eb; --red:#dc2626; --green:#16a34a;
+  --orange:#ea580c; --purple:#7c3aed; --input:#f9fafb;
+  --admin-accent:#c8960c; --teacher-accent:#1a4f8a;
+}
+
+/* ── 2. RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+/* ── 3. LANDING PAGE ── */
+#landing{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 50%,rgba(28,79,138,.15) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(200,150,12,.1) 0%,transparent 60%), var(--cream);}
+.landing-card{text-align:center;padding:56px 48px;max-width:480px;width:100%;}
+.landing-logo{font-size:56px;margin-bottom:16px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.15));}
+.landing-title{font-family:'Libre Baskerville',serif;font-size:32px;color:var(--navy);
+  font-weight:700;margin-bottom:6px;line-height:1.2;}
+.landing-sub{font-size:14px;color:var(--muted);margin-bottom:36px;}
+.role-btns{display:flex;flex-direction:column;gap:14px;}
+/* Each role button (Admin / Teacher) */
+.role-btn{
+  padding:18px 28px;border-radius:14px;border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;
+  display:flex;align-items:center;gap:14px;transition:all .2s;
+  position:relative;overflow:hidden;
+}
+/* Shimmer overlay on hover */
+.role-btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.08);
+  transform:translateX(-100%);transition:transform .3s;}
+.role-btn:hover::before{transform:translateX(0);}
+.role-btn-admin{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;}
+.role-btn-admin:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(12,35,64,.3);}
+.role-btn-teacher{background:linear-gradient(135deg,var(--gold),#e8b020);color:var(--navy);}
+.role-btn-teacher:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(200,150,12,.35);}
+.role-icon{font-size:24px;width:40px;height:40px;background:rgba(255,255,255,.15);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.role-text{text-align:left;}
+.role-text-main{font-size:15px;font-weight:800;}
+.role-text-sub{font-size:11px;opacity:.75;margin-top:2px;font-weight:400;}
+
+/* ── 4. LOGIN SCREEN ── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(28,79,138,.12) 0%,transparent 70%), var(--cream);}
+.login-card{background:var(--white);border-radius:20px;padding:44px 40px;max-width:420px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);border:1px solid var(--border);}
+.login-badge{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:26px;margin:0 auto 18px;}
+.login-badge-admin{background:linear-gradient(135deg,var(--navy),var(--blue));}
+.login-badge-teacher{background:linear-gradient(135deg,var(--gold),#e8b020);}
+.login-title{font-family:'Libre Baskerville',serif;font-size:22px;color:var(--navy);
+  text-align:center;margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:28px;}
+/* Login form field wrapper */
+.lfield{margin-bottom:16px;}
+.lfield label{display:block;font-size:11px;font-weight:800;color:var(--navy);
+  letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;}
+.lfield input{width:100%;border:2px solid var(--border);border-radius:9px;padding:11px 14px;
+  font-size:14px;font-family:'Nunito',sans-serif;background:var(--input);outline:none;
+  transition:all .15s;}
+.lfield input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+/* Inline error banner inside login card */
+.login-err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:9px 13px;
+  font-size:12px;color:var(--red);margin-bottom:14px;display:flex;gap:8px;align-items:center;}
+
+/* ── 5. APP SHELL — HEADER ── */
+#app{display:none;flex-direction:column;min-height:100vh;}
+.app-header{
+  height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.1);
+}
+.app-header-admin{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);border-bottom:3px solid var(--gold);}
+.app-header-teacher{background:linear-gradient(135deg,#0f1e35 0%,var(--navy) 100%);border-bottom:3px solid var(--sky);}
+.hdr-left{display:flex;align-items:center;gap:12px;}
+.hdr-logo{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.hdr-logo-admin{background:var(--gold);}
+.hdr-logo-teacher{background:var(--sky);}
+.hdr-title{font-family:'Libre Baskerville',serif;color:#fff;font-size:17px;font-weight:700;}
+.hdr-role{font-size:10px;color:rgba(255,255,255,.45);margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.hdr-user{font-size:12px;color:rgba(255,255,255,.7);}
+.hdr-user strong{color:var(--gold);}
+
+/* ── 6. MAIN LAYOUT — SIDEBAR + CONTENT ── */
+.app-body{display:flex;flex:1;}
+/* Dark sidebar used by both Admin and Teacher */
+.sidebar{width:220px;flex-shrink:0;padding:16px 10px;display:flex;flex-direction:column;gap:2px;}
+.sb-admin{background:#0a1d33;}
+.sb-teacher{background:#0a1d33;}
+/* Section label inside sidebar */
+.sb-sec{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:10px 10px 3px;}
+/* Sidebar navigation button */
+.sb-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;
+  background:transparent;color:rgba(255,255,255,.6);font-family:'Nunito',sans-serif;font-size:13px;
+  font-weight:600;cursor:pointer;text-align:left;width:100%;transition:all .13s;}
+.sb-btn:hover{background:rgba(255,255,255,.07);color:#fff;}
+.sb-btn.on{color:#fff;}
+/* Active state colours differ per role */
+.sb-btn.on-admin{background:rgba(200,150,12,.2);color:var(--gold);}
+.sb-btn.on-teacher{background:rgba(59,130,246,.2);color:#93c5fd;}
+.sb-btn .si{font-size:15px;width:18px;text-align:center;}
+.sb-div{height:1px;background:rgba(255,255,255,.08);margin:7px 0;}
+/* Main scrollable content area */
+.main-content{flex:1;padding:28px 32px;overflow-y:auto;}
+
+/* ── 7. BUTTON VARIANTS ── */
+.btn{padding:9px 20px;border-radius:8px;font-size:13px;font-family:'Nunito',sans-serif;
+  font-weight:700;cursor:pointer;border:none;transition:all .15s;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.btn-navy{background:var(--navy);color:#fff;}.btn-navy:hover{background:var(--blue);}
+.btn-gold{background:var(--gold);color:#fff;}.btn-gold:hover{filter:brightness(.92);}
+.btn-blue{background:var(--sky);color:#fff;}.btn-blue:hover{background:var(--blue);}
+.btn-outline{background:transparent;color:var(--navy);border:2px solid var(--navy);}
+.btn-outline:hover{background:var(--navy);color:#fff;}
+.btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--border);}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+/* Size modifiers */
+.btn-sm{padding:5px 13px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+/* ── 8. CARD COMPONENT ── */
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);
+  padding:22px 26px;box-shadow:0 1px 6px rgba(0,0,0,.05);margin-bottom:18px;}
+.card-title{font-family:'Libre Baskerville',serif;font-size:18px;color:var(--navy);margin-bottom:16px;}
+
+/* ── 9. FORM ELEMENTS ── */
+/* Flexible form row — wraps on small screens */
+.frow{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+/* Form group (label + input pair) */
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px;}
+.fg label{font-size:10px;font-weight:800;color:var(--navy);letter-spacing:.7px;text-transform:uppercase;}
+.fg input,.fg select{border:1.5px solid var(--border);border-radius:7px;padding:8px 12px;
+  font-size:13px;font-family:'Nunito',sans-serif;background:var(--input);outline:none;transition:all .14s;}
+.fg input:focus,.fg select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+
+/* ── 10. STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:20px;}
+.stat-box{background:var(--white);border:1px solid var(--border);border-radius:10px;
+  padding:16px;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.04);}
+.stat-n{font-family:'Libre Baskerville',serif;font-size:32px;color:var(--navy);}
+.stat-l{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── 11. CLASS CARDS GRID ── */
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.cls-card{border:2px solid var(--border);border-radius:11px;padding:16px;cursor:pointer;
+  transition:all .18s;background:var(--white);text-align:center;}
+.cls-card:hover{border-color:var(--sky);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1);}
+.cls-card.sel{border-color:var(--gold);background:var(--gold-lt);}
+.cc-name{font-family:'Libre Baskerville',serif;font-size:18px;color:var(--navy);}
+.cc-info{font-size:11px;color:var(--muted);margin-top:3px;}
+.cc-status{font-size:10px;margin-top:5px;font-weight:700;}
+.cc-ready{color:var(--green);}
+.cc-pending{color:var(--orange);}
+
+/* ── 12. DATA TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;
+  font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:700;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:hover td{background:#f0f6ff;}
+
+/* ── 13. TAGS / BADGES ── */
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+.t-blue{background:#dbeafe;color:#1d4ed8;}.t-green{background:#dcfce7;color:#15803d;}
+.t-gold{background:var(--gold-lt);color:#92400e;}.t-red{background:#fee2e2;color:#991b1b;}
+.t-purple{background:#ede9fe;color:#6d28d9;}.t-orange{background:#ffedd5;color:#c2410c;}
+
+/* ── 14. TERM SYSTEM PANEL ── */
+.term-panel{display:flex;flex-direction:column;gap:10px;}
+.term-row{border:2px solid var(--border);border-radius:10px;overflow:hidden;}
+.term-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+/* Header colour per term */
+.t1-hdr{background:linear-gradient(135deg,#1a4f8a,#2563eb);}
+.t2-hdr{background:linear-gradient(135deg,#5b21b6,#7c3aed);}
+.t3-hdr{background:linear-gradient(135deg,#064e3b,#059669);}
+.term-lbl{font-weight:800;font-size:14px;color:#fff;}
+/* Sequence pill buttons inside term header */
+.seq-pills{display:flex;gap:8px;}
+.sp{padding:5px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;
+  border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);
+  color:#fff;font-family:'Nunito',sans-serif;transition:all .14s;}
+.sp:hover{background:rgba(255,255,255,.25);}
+.sp.sp-done{border-color:rgba(255,255,255,.8);}
+.sp.sp-sel{background:#fff!important;color:var(--navy)!important;border-color:#fff;}
+
+/* ── 15. TEACHER FILL MARKS ── */
+/* Top bar showing class/sequence info */
+.fill-bar{background:var(--navy);color:#fff;padding:11px 18px;border-radius:9px;
+  margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;font-size:13px;}
+.fill-bar strong{color:var(--gold);}
+/* Locked sequence warning box */
+.lock-box{background:#fef9e7;border:1px solid #fcd34d;border-radius:8px;padding:9px 14px;
+  font-size:12px;color:#92400e;margin-bottom:13px;display:flex;gap:8px;}
+/* Individual student block in mark-fill view */
+.st-block{border:1px solid var(--border);border-radius:9px;margin-bottom:9px;}
+.st-hdr{padding:9px 15px;background:var(--cream);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;}
+.st-nm{font-weight:800;color:var(--navy);font-size:13px;}
+.st-body{padding:13px 15px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+/* Mark score input — monospaced for clarity */
+.mark-inp{border:2px solid var(--border);border-radius:7px;padding:7px 10px;
+  font-size:15px;font-family:'JetBrains Mono',monospace;text-align:center;
+  width:72px;outline:none;transition:all .14px;background:#fff;}
+.mark-inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,12,.15);}
+
+/* ── 16. NOTICE / ALERT BOXES ── */
+.notice{border-radius:10px;padding:14px 18px;font-size:13px;margin-bottom:16px;display:flex;gap:10px;}
+.notice-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.notice-warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;}
+.notice-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+.notice-ok{background:#f0fdf4;border:1px solid #86efac;color:#14532d;}
+
+/* ── 17. PAGE HEADER (title + action button row) ── */
+.pg-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.pg-title{font-family:'Libre Baskerville',serif;font-size:26px;color:var(--navy);font-weight:700;}
+.pg-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* ── 18. PROGRESS BAR ── */
+.prog{height:5px;background:var(--border);border-radius:3px;margin-top:5px;}
+.prog-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .3s;}
+
+/* ── 19. MODAL / OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;
+  align-items:center;justify-content:center;z-index:500;padding:16px;}
+.modal{background:var(--white);border-radius:16px;padding:28px 32px;
+  width:100%;max-width:540px;box-shadow:0 24px 64px rgba(0,0,0,.25);}
+.modal-title{font-family:'Libre Baskerville',serif;font-size:20px;color:var(--navy);margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+/* Wider modal variant */
+.modal-lg{max-width:700px;}
+
+/* ── 20. STEPS WIZARD ── */
+.steps{display:flex;margin-bottom:24px;}
+.step{flex:1;text-align:center;position:relative;padding-bottom:8px;}
+/* Connector line between steps */
+.step::after{content:'';position:absolute;top:14px;left:50%;right:-50%;height:2px;background:var(--border);}
+.step:last-child::after{display:none;}
+.step.s-done::after{background:var(--gold);}
+/* Step circle indicator */
+.sc{width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+  position:relative;z-index:1;transition:all .2s;}
+.step.s-active .sc{background:var(--gold);color:var(--navy);}
+.step.s-done .sc{background:var(--navy);color:#fff;}
+.sl{font-size:10px;color:var(--muted);margin-top:4px;}
+.step.s-active .sl{color:var(--navy);font-weight:700;}
+
+/* ── 21. TOAST NOTIFICATION ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;
+  padding:11px 18px;border-radius:8px;font-size:13px;z-index:9999;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(60px);opacity:0;
+  transition:all .28s;border-left:4px solid var(--gold);min-width:200px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── 22. UTILITY HELPERS ── */
+.hidden{display:none!important;}
+.flex{display:flex;}.ic{align-items:center;}.jb{justify-content:space-between;}
+.gap{gap:10px;}.mt{margin-top:14px;}.mb{margin-bottom:14px;}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.center{text-align:center;}
+.text-muted{color:var(--muted);font-size:12px;}
+/* Completion status label next to a sequence */
+.seq-done-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;}
+/* Current-term highlight banner */
+.term-banner{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;
+  border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;
+  align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.term-banner-title{font-family:'Libre Baskerville',serif;font-size:18px;}
+.term-banner-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;}
+
+/* ── 23. BULLETIN / REPORT CARD — PRINT STYLES ── */
+/* Controls row above the preview area */
+.bl-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.bl-select-wrap{display:flex;gap:10px;flex-wrap:wrap;flex:1;}
+/* Grey stage area that holds A4 paper */
+#bl-preview-area{background:#888;padding:20px;border-radius:8px;min-height:200px;}
+
+/* ── A4 paper sheet ──
+   All spacings are tuned so that up to 16 subject rows + student info
+   + school header + bottom summary all fit within one 297mm A4 page.
+   Key budget (at 6mm top/bottom padding = 285mm usable):
+     school header ~22mm | banner+title+year ~16mm | student info ~18mm
+     marks header ~6mm   | 16 rows × 4mm = 64mm   | total row ~5mm
+     bottom section ~28mm | gaps ~6mm  →  total ≈ 165mm  (128mm to spare)
+*/
+.bulletin-paper{
+  background:#fff;
+  width:210mm;
+  min-height:297mm;
+  margin:0 auto;
+  font-family:'Times New Roman',Times,serif;
+  font-size:9.5pt;
+  color:#000;
+  padding:6mm 8mm;          /* was 8mm 10mm — saves 4mm vertically */
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+  box-sizing:border-box;
+}
+
+/* ── Bulletin: school header table ── */
+.bl-school-hdr{width:100%;border-collapse:collapse;border:1.5px solid #000;
+  margin-bottom:2mm;}                /* was 3mm */
+.bl-school-hdr td{vertical-align:top;padding:1.2mm 2mm;  /* was 2mm 3mm */
+  font-size:7pt;line-height:1.35;}   /* was 7.5pt / 1.45 */
+.bl-school-hdr .bl-hdr-fr{width:37%;border-right:1px solid #000;}
+.bl-school-hdr .bl-hdr-logo{width:26%;text-align:center;border-right:1px solid #000;vertical-align:middle;}
+.bl-school-hdr .bl-hdr-logo img{max-height:16mm;max-width:28mm;}
+.bl-school-hdr .bl-hdr-en{width:37%;}
+.bl-hdr-strong{font-weight:700;font-size:7.5pt;}
+
+/* ── Bulletin: main title & year line ── */
+.bl-main-title{text-align:center;font-weight:700;font-size:11pt;  /* was 13pt */
+  line-height:1.3;margin:1.5mm 0 1.5mm;text-transform:uppercase;} /* was 3mm */
+.bl-year-line{text-align:center;font-weight:700;font-size:10pt;   /* was 12pt */
+  margin-bottom:1.5mm;}                                             /* was 3mm */
+
+/* ── Bulletin: student info table ── */
+.bl-info-tbl{width:100%;border-collapse:collapse;border:1.5px solid #000;
+  margin-bottom:2mm;}               /* was 3mm */
+.bl-info-tbl td,.bl-info-tbl th{border:1px solid #000;
+  padding:0.8mm 1.5mm;              /* was 1.2mm 2mm */
+  font-size:7.5pt;vertical-align:middle;}
+.bl-photo-cell{width:24mm;text-align:center;font-size:7pt;color:#555;border-right:2px solid #000;}
+
+/* ── Bulletin: marks table ── */
+.bl-marks-tbl{width:100%;border-collapse:collapse;border:1.5px solid #000;
+  margin-bottom:2mm;}               /* was 3mm */
+.bl-marks-tbl th{background:#d0d0d0;border:1px solid #000;
+  padding:0.9mm 1mm;                /* was 1.5mm 1.5mm */
+  font-size:6.5pt;font-weight:700;text-align:center;vertical-align:middle;line-height:1.2;}
+/* Normal subject rows — tight but readable */
+.bl-marks-tbl td{border:1px solid #000;
+  padding:0.6mm 1mm;                /* was 1.2mm 1.5mm */
+  font-size:7pt;                    /* was 7.5pt */
+  vertical-align:middle;line-height:1.2;}
+/* Column width hints */
+.bl-marks-tbl .subj-col{width:24%;font-weight:600;}
+.bl-marks-tbl .num-col{text-align:center;width:6%;}
+.bl-marks-tbl .coef-col{text-align:center;width:4%;}
+.bl-marks-tbl .avc-col{text-align:center;width:6%;}
+.bl-marks-tbl .grade-col{text-align:center;width:5%;}
+.bl-marks-tbl .minmax-col{text-align:center;width:8%;}
+.bl-marks-tbl .rmk-col{width:18%;}
+/* Total / summary row */
+.bl-marks-tbl tr.bl-total-row td{background:#e8e8e8;font-weight:700;
+  padding:0.8mm 1mm;}
+/* Red mark (failing subject) */
+.bl-marks-tbl td.bl-red{color:#c00;font-weight:700;}
+/* Empty / no-mark rows — ultra-compact, visually recessed */
+.bl-marks-tbl tr.bl-empty-row td{
+  padding:0.25mm 1mm;               /* very thin — just enough to be legible */
+  font-size:6pt;
+  color:#aaa;
+  background:#fafafa;
+  line-height:1.1;
+}
+
+/* ── Bulletin: bottom summary table ── */
+.bl-bottom-tbl{width:100%;border-collapse:collapse;border:1.5px solid #000;}
+.bl-bottom-tbl td,.bl-bottom-tbl th{border:1px solid #000;
+  padding:0.8mm 1.5mm;              /* was 1.2mm 2mm */
+  font-size:7pt;                    /* was 8pt */
+  vertical-align:top;}
+.bl-bottom-tbl th{background:#d0d0d0;font-weight:700;text-align:center;}
+.bl-bottom-inner{width:100%;border-collapse:collapse;}
+.bl-bottom-inner td{border:1px solid #000;
+  padding:0.7mm 1.5mm;              /* was 1mm 2mm */
+  font-size:7pt;}                   /* was 8pt */
+.bl-sig-row td{height:10mm;vertical-align:bottom;font-size:7pt;}
+/* Placeholder when no data is available */
+.bl-no-data{color:#aaa;font-style:italic;}
+
+/* ── Print: proper A4 page setup ── */
+@media print{
+  @page{
+    size:A4 portrait;
+    margin:0;              /* bulletin-paper's own padding is the margin */
+  }
+  body>*:not(#bl-print-frame){display:none!important;}
+  #bl-print-frame{display:block!important;position:fixed;inset:0;width:100%;height:100%;border:none;}
+  /* Prevent the bottom summary from being split across pages */
+  .bl-bottom-tbl{page-break-inside:avoid;}
+  /* Each bulletin paper is one page */
+  .bulletin-paper{
+    box-shadow:none;
+    page-break-after:always;
+    page-break-inside:avoid;
+  }
+}
+
+/* ── 24. RESPONSIVE — TABLET (≤ 900 px) ── */
+@media (max-width:900px){
+  .main-content{padding:20px 16px;}
+  .landing-card{padding:40px 28px;}
+  .stats-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+  .cls-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+}
+
+/* ── 25. RESPONSIVE — MOBILE (≤ 640 px) ── */
+@media (max-width:640px){
+
+  /* Landing */
+  .landing-card{padding:32px 18px;max-width:100%;}
+  .landing-title{font-size:24px;}
+  .landing-logo{font-size:44px;}
+  .landing-sub{font-size:13px;margin-bottom:28px;}
+  .role-btn{padding:14px 16px;}
+  .role-text-main{font-size:14px;}
+
+  /* Login */
+  .login-card{padding:28px 18px;border-radius:16px;}
+  .login-title{font-size:19px;}
+
+  /* App Header */
+  .app-header{padding:0 14px;height:54px;}
+  .hdr-title{font-size:14px;}
+  .hdr-user{display:none;} /* hide username text on tiny screens */
+  .hdr-right{gap:6px;}
+  .btn-sm{padding:4px 10px;font-size:11px;}
+
+  /* Hamburger button — shown ONLY on mobile */
+  #sb-toggle{
+    display:flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:8px;border:none;cursor:pointer;
+    background:rgba(255,255,255,.15);color:#fff;font-size:18px;flex-shrink:0;
+  }
+
+  /* Sidebar becomes a slide-in drawer on mobile */
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;z-index:200;
+    width:230px;padding-top:60px;
+    transform:translateX(-100%);transition:transform .25s ease;
+    box-shadow:4px 0 20px rgba(0,0,0,.3);
+  }
+  .sidebar.sb-open{transform:translateX(0);}
+
+  /* Semi-transparent backdrop behind the open sidebar */
+  #sb-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:190;
+  }
+  #sb-backdrop.show{display:block;}
+
+  /* Main content */
+  .main-content{padding:16px 12px;}
+
+  /* Page header */
+  .pg-title{font-size:20px;}
+  .pg-hdr{flex-direction:column;align-items:flex-start;gap:8px;}
+
+  /* Cards */
+  .card{padding:16px 14px;}
+  .card-title{font-size:16px;}
+
+  /* Stats */
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .stat-n{font-size:26px;}
+
+  /* Class grid */
+  .cls-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+
+  /* Form rows stack vertically on mobile */
+  .frow{flex-direction:column;gap:8px;}
+  .fg{min-width:100%!important;}
+
+  /* Term header pills wrap nicely */
+  .term-hdr{flex-wrap:wrap;gap:8px;}
+  .seq-pills{flex-wrap:wrap;}
+
+  /* Student block body stacks */
+  .st-body{flex-direction:column;align-items:flex-start;gap:10px;}
+
+  /* Report card selector controls stack vertically */
+  .bl-controls{flex-direction:column;align-items:stretch;}
+  .bl-select-wrap{flex-direction:column;}
+  .bl-controls .btn{width:100%;justify-content:center;}
+
+  /* Bulletin paper preview — scale to fit screen width */
+  #bl-preview-area{padding:10px;overflow-x:auto;}
+  .bulletin-paper{
+    width:100%;min-width:0;
+    transform-origin:top left;
+    transform:scale(var(--bp-scale,1)); /* set by scaleBulletinPreview() in script.js */
+    margin-bottom:0;
+  }
+
+  /* Modals slide up from bottom on mobile */
+  .overlay{padding:0;align-items:flex-end;}
+  .modal{border-radius:18px 18px 0 0;padding:22px 16px 28px;max-width:100%;max-height:92vh;overflow-y:auto;}
+  .modal.modal-lg{max-height:94vh;}
+  .modal-actions{flex-wrap:wrap;}
+  .modal-actions .btn{flex:1;justify-content:center;}
+
+  /* Toast */
+  .toast{right:10px;left:10px;min-width:0;bottom:14px;}
+
+  /* Steps bar */
+  .steps{gap:0;}
+  .sl{font-size:9px;}
+
+  /* Tables */
+  th,td{padding:7px 8px;font-size:12px;}
+}
+
+/* ── 26. HAMBURGER BUTTON — HIDDEN ON DESKTOP ── */
+@media (min-width:641px){
+  #sb-toggle{display:none;}
+  #sb-backdrop{display:none!important;}
+}
